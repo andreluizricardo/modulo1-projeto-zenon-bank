@@ -10,6 +10,7 @@ import static br.com.zenon.TransactionType.*;
 public class Main {
     static void main(String[] args) {
         String filePath = "data/PS_20174392719_1491204439457_log.csv";
+        String filePathE = "data/paysim_with_bad_data.csv";
 
         var t1 = new Transaction(1, PAYMENT, new BigDecimal("9839.64"),
                 new TransactionCustomer("C1231006815", new BigDecimal("170136.0"), new BigDecimal("160296.36")),
@@ -23,14 +24,15 @@ public class Main {
 
         IO.println(t1);
         IO.println(t2);
-        IO.println("-------------------------------");
+        IO.println("---------------------------------------------------------------");
         var transactionIngestor = new TransactionIngestor();
-        List<Transaction> transactionsOld = transactionIngestor.readOld(filePath);
-        List<Transaction> transactions = transactionIngestor.readOld(filePath);
+        List<Transaction> transactions = transactionIngestor.read(filePath);
+        List<Transaction> transactionsErr = transactionIngestor.read(filePathE);
 
-        transactionsOld.stream().limit(10).forEach(IO::println);
-        IO.println("-------------------------------------------------------");
         transactions.stream().limit(10).forEach(IO::println);
+        //IO.println("----------------------------------ERROR------------------------");
+        transactionsErr.forEach(IO::println);
+
     }
 }
 
