@@ -9,7 +9,7 @@ public record TransactionCustomer (String name, BigDecimal oldBalance, BigDecima
         Objects.requireNonNull(name);
         Objects.requireNonNull(oldBalance);
         Objects.requireNonNull(newBalance);
-        
+
         if(name.trim().isEmpty()) throw new IllegalArgumentException("O valor de NAME deve ser preenchido " + name);
         if(oldBalance.signum() < 0) throw new IllegalArgumentException("O valor de OLD BALANCE deve ser positivo ou zero " + oldBalance);
         if(newBalance.signum() < 0) throw new IllegalArgumentException("O valor de NEW BALANCE deve ser positivo ou zero " + newBalance);

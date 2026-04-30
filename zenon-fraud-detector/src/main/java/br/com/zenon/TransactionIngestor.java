@@ -9,6 +9,7 @@ import java.util.*;
 import static java.lang.System.*;
 
 public class TransactionIngestor {
+    public static final int FRAUD_LIMIT = 50000;
     public List<Transaction> read(String fileName) {
         ArrayList<Transaction> transactions = new ArrayList<>();
         Path path = Path.of(fileName);
@@ -16,7 +17,7 @@ public class TransactionIngestor {
             List<String> lines = Files.readAllLines(path);
             return lines.stream()
                 .skip(1)
-                .limit(1000)
+                .limit(FRAUD_LIMIT)
                 .map(this::getTransaction)
                 .filter(Optional::isPresent)
                 .map(Optional::get)
