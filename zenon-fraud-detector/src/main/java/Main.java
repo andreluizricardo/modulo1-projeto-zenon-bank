@@ -4,6 +4,7 @@ import static br.com.zenon.TransactionType.*;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static br.com.zenon.TransactionType.*;
 
@@ -32,10 +33,14 @@ public class Main {
         transactions.stream().limit(10).forEach(IO::println);
         //IO.println("----------------------------------ERROR------------------------");
         transactionsErr.forEach(IO::println);
-        FraudAnalyzer fraudAnalyzer = new FraudAnalyzer(transactions);
+        var fraudAnalyzer = new FraudAnalyzer(transactions);
+        var transactionListRepository = new TransactionListRepository(transactions);
+        var transactionMapRepository = new TransactionMapRepository(transactions);
         List<BigDecimal> highestFraudsAmounts = fraudAnalyzer.findHeghestValueFrauds(3, isFraud);
         List<String> originSusp = fraudAnalyzer.findTopSuspiciousClients(5, isFraud);
         Map<TransactionType, Long> findCountByType = fraudAnalyzer.countFraudsByType(isFraud);
+        String notFoundOriginName = "C12345";
+        String existingOriginName = "C351297720";
 
         IO.println("1. Total de Fraudes: " + fraudAnalyzer.countFrauds(isFraud));
         IO.println("2. Top 3 Fraudes de Maior Valor: ");
@@ -45,6 +50,26 @@ public class Main {
         IO.println("4. Prejuízo Total: " + fraudAnalyzer.calculateTotalFraudLoss(isFraud));
         IO.println("5. Fraudes por Tipo: ");
         findCountByType.forEach((TransactionType type, Long count) -> IO.println("- %s: %d".formatted(type, count)));
+
+        transactionListRepository
+                .findByOrginName(notFoundOriginName)
+                .ifPresentOrElse(IO::println, () -> IO.println("Tranação não encontrada para " + notFoundOriginName) );
+
+        long startTimeList = System.nanoTime();
+        transactionListRepository
+                .findByOrginName(existingOriginName)
+                .ifPresentOrElse(IO::println, () -> IO.println("Tranação não encontrada para " + existingOriginName) );
+        long endTimeList = System.nanoTime();
+
+        IO.println("Tempo de busca " + (endTimeList - startTimeList) /1_000_000.0  + "ms");
+
+        long startTimeMap = System.nanoTime();
+        transactionMapRepository
+                .findByOrginName(existingOriginName)
+                .ifPresentOrElse(IO::println, () -> IO.println("Tranação não encontrada para " + existingOriginName) );
+        long endTimeMap = System.nanoTime();
+
+        IO.println("Tempo de busca " + (endTimeMap - startTimeMap) /1_000_000.0  + "ms");
 
     }
 }
