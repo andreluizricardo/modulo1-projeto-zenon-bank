@@ -17,7 +17,6 @@ public class TransactionMapRepository implements TransactionRepository{
                             Collectors.toMap(transaction -> transaction.origin().name(),
                                     Function.identity())
                     );
-        ;
     }
 
     @Override
