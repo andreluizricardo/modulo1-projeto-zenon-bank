@@ -9,7 +9,7 @@ import java.util.*;
 import static java.lang.System.*;
 
 public class TransactionIngestor {
-    public static final int FRAUD_LIMIT = 100000;
+    public static final int FRAUD_LIMIT = 10_000;
     public List<Transaction> read(String fileName) {
         ArrayList<Transaction> transactions = new ArrayList<>();
         Path path = Path.of(fileName);
