@@ -22,7 +22,7 @@ public class DBMain {
 
         IO.println("Iniciando adição das tranações no DB ----->");
         transactions.forEach(repository::save);
-
+        //repository.saveAll(transactions);
         long endTimeSQL = System.nanoTime();
         IO.println("finalizando adição das tranações no DB <-----");
         IO.println("Tempo iserção " + (endTimeSQL - startTimeSQL) /1_000_000.0  + "ms");

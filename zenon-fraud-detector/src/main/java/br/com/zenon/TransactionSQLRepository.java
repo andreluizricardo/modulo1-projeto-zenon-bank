@@ -5,9 +5,13 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 public class TransactionSQLRepository implements TransactionRepository{
+
+    private static final int JDBC_BATCH_SIZE = 1000;
 
     @Override
     public void save(Transaction transaction) {
@@ -85,6 +89,58 @@ public class TransactionSQLRepository implements TransactionRepository{
         TransactionCustomer recipient = new TransactionCustomer(name_recipient, old_balance_recipient, new_balance_recipient);
 
         return new Transaction(step, type, amount, origin, recipient, is_fraud, is_flagged_fraud);
+    }
+
+    public void saveAll(List<Transaction> transactions) {
+
+        String sql = """
+                insert into transactions (step, `type`, amount, name_origin, old_balance_orgin, new_balance_origin,
+                name_recipient, old_balance_recipient, new_balance_recipient, is_fraud, is_flagged_fraud)
+                values(?,?,?,?,?,?,?,?,?,?,?);
+            """;
+
+        try (Connection conn = ConnectionFactory.getConnection()){
+            conn.setAutoCommit(false);
+            int count = 0;
+            try(PreparedStatement ps = conn.prepareStatement(sql)) {
+                for(Transaction transaction : transactions) {
+                    ps.setInt(1, transaction.step());
+                    ps.setString(2, transaction.type().name());
+                    ps.setBigDecimal(3, transaction.amount());
+                    ps.setString(4, transaction.origin().name());
+                    ps.setBigDecimal(5, transaction.origin().oldBalance());
+                    ps.setBigDecimal(6, transaction.origin().newBalance());
+                    ps.setString(7, transaction.recipient().name());
+                    ps.setBigDecimal(8, transaction.recipient().oldBalance());
+                    ps.setBigDecimal(9, transaction.recipient().newBalance());
+                    ps.setBoolean(10, transaction.isFraud());
+                    ps.setBoolean(11, transaction.isFlaggedFraud());
+
+                    ps.addBatch();
+                    count++;
+
+                    if(count % JDBC_BATCH_SIZE ==0 ){
+                        IO.println("Executando o batch.......");
+                        ps.executeBatch();
+                        conn.commit();
+                    }
+                }
+                IO.println("Executando batch final");
+                ps.executeBatch();
+                conn.commit();
+                conn.setAutoCommit(true);
+
+            } catch (Exception e) {
+                try {
+                    conn.rollback();
+                } catch(SQLException sqlex ) {
+                    throw new RuntimeException("Erro ao executar rollback: " + sqlex);
+                }
+                throw new RuntimeException("Erro ao salvar nova transação "+ e);
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("Erro na conexão com o DB: " +e);
+        }
     }
 }
 
